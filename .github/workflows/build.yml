@@ -10,7 +10,9 @@ jobs:
         run: |
           xcrun -sdk iphoneos clang -arch arm64 -dynamiclib -fobjc-arc \
             -miphoneos-version-min=14.0 \
-            -framework Foundation -framework UIKit -framework QuartzCore \
+                        -framework Foundation 
+                        -framework UIKit -framework 
+                         QuartzCore -framework CoreGraphics \
             Tweak.m -o Crosshair.dylib
       - uses: actions/upload-artifact@v4
         with:
