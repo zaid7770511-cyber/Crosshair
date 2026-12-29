@@ -1,0 +1,21 @@
+name: ESP from zip
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o FlameESP-project.zip
+          cd FlameESP-project/FlameESP
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          xcrun --sdk iphoneos clang++ -arch arm64 -miphoneos-version-min=14.0 \
+            -std=c++20 -fobjc-arc -fvisibility=hidden -O2 -dynamiclib \
+            -Iinclude -Isrc src/FlameESP.mm \
+            -framework Foundation -framework UIKit -framework CoreGraphics -framework QuartzCore \
+            -install_name @rpath/FlameESP.dylib -o "$GITHUB_WORKSPACE/out/FlameESP.dylib"
+          codesign -f -s - "$GITHUB_WORKSPACE/out/FlameESP.dylib"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FlameESP-arm64
+          path: out/FlameESP.dylib
